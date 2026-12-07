@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1,000+ Builder & Grit Flashcards — Quotes, Thinkers & Real-World Meaning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* 3D Flashcard Flip Mechanics */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .is-flipped {
+      transform: rotateY(180deg);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Top Navigation & Deck Controls -->
+  <header class="bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            MINDSET DECK
+          </span>
+          <span id="deckCountBadge" class="text-xs font-mono-code text-slate-400">
+            1,000+ Cards Loaded
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-1">
+          Stop Restarting. <span class="text-amber-400">Finish The Grind.</span>
+        </h1>
+      </div>
+
+      <!-- Search & Action Controls -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="relative flex-1 sm:flex-initial">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search thinker, topic, or keyword..."
+            class="w-full sm:w-64 bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 text-xs sm:text-sm rounded-xl pl-3.5 pr-8 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/60"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+
+        <button
+          id="shuffleBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          title="Shuffle current deck (S)"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Shuffle
+        </button>
+
+        <button
+          id="savedFilterBtn"
+          class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span id="savedStarIcon">☆</span>
+          <span>Saved (<span id="savedCount">0</span>)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="border-t border-slate-800/70 bg-slate-900/50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto" id="categoryBar">
+        <button data-cat="All" class="cat-pill active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 whitespace-nowrap cursor-pointer">
+          All Cards
+        </button>
+        <button data-cat="Finish & Consistency" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+          Finish & Consistency
+        </button>
+        <button data-cat="Comeback & Exam Grit" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+          Comeback & Exam Grit
+        </button>
+        <button data-cat="Builders & First Principles" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+          Builders & First Principles
+        </button>
+        <button data-cat="Stoic Focus & Time" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+          Stoic Focus & Time
+        </button>
+        <button data-cat="Champions & Pressure" class="cat-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+          Champions & Pressure
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Flashcard Arena -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-between gap-6">
+
+    <!-- Top Card Progress Strip -->
+    <div class="flex items-center justify-between text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-mono-code font-bold text-slate-200" id="cardIndexLabel">Card 1 of 1000</span>
+        <span class="hidden sm:inline text-slate-600">•</span>
+        <span class="hidden sm:inline">Tap card or press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[11px] text-slate-300">Space</kbd> to flip</span>
+      </div>
+      <div class="w-36 sm:w-48 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+        <div id="progressBar" class="bg-amber-400 h-1.5 rounded-full transition-all duration-300" style="width: 1%"></div>
+      </div>
+    </div>
+
+    <!-- 3D Flip Flashcard Container -->
+    <div id="cardViewport" class="perspective-1000 w-full min-h-[380px] sm:min-h-[430px] cursor-pointer select-none">
+      <div id="flashcardInner" class="preserve-3d relative w-full h-full min-h-[380px] sm:min-h-[430px]">
+
+        <!-- FRONT FACE: QUOTE & THINKER -->
+        <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-700/80 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="cardCategoryFront" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/25">
+              Finish & Consistency
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                id="copyBtn"
+                class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition text-xs font-semibold flex items-center gap-1"
+                title="Copy quote & explanation"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span class="hidden sm:inline">Copy</span>
+              </button>
+              <button
+                id="bookmarkBtn"
+                class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-400 transition text-base leading-none"
+                title="Bookmark card"
+              >
+                ☆
+              </button>
+            </div>
+          </div>
+
+          <div class="my-auto py-6">
+            <div class="text-amber-500/40 font-serif text-5xl leading-none mb-2">“</div>
+            <blockquote id="cardQuoteText" class="text-xl sm:text-3xl font-extrabold text-white leading-snug tracking-tight">
+              Stop restarting from zero every Monday; real momentum comes from finishing the messy middle.
+            </blockquote>
+          </div>
+
+          <div class="flex items-end justify-between border-t border-slate-800/90 pt-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-slate-500 font-semibold">Inspired By</p>
+              <p id="cardAuthorFront" class="text-base sm:text-lg font-bold text-amber-400 mt-0.5">
+                James Clear
+              </p>
+              <p id="cardRoleFront" class="text-xs text-slate-400">
+                Author & Habit Researcher
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 bg-slate-800/70 px-3 py-1.5 rounded-xl border border-slate-700/70">
+              Flip for Meaning & Example
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- BACK FACE: MEANING & REAL-WORLD EXAMPLE -->
+        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/30 to-slate-950 border border-amber-500/40 rounded-3xl p-6 sm:p-10 shadow-2xl flex flex-col justify-between overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
+            <div>
+              <span class="text-[11px] font-mono-code uppercase tracking-wider text-amber-400 font-bold">Deep Breakdown</span>
+              <h2 id="cardAuthorBack" class="text-base sm:text-lg font-bold text-white">James Clear</h2>
+            </div>
+            <span class="text-xs font-semibold text-slate-400 bg-slate-800/80 px-3 py-1 rounded-xl">
+              Tap to flip back
+            </span>
+          </div>
+
+          <div class="space-y-4 my-auto py-4">
+            <!-- Core Meaning Box -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                Core Meaning
+              </div>
+              <p id="cardMeaningText" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                Abandoning a timetable after one bad day and making a brand-new "Day 1" plan gives fake dopamine without actual progress.
+              </p>
+            </div>
+
+            <!-- Real-World Example Box -->
+            <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                Practical Study / Builder Example
+              </div>
+              <p id="cardExampleText" class="text-sm sm:text-base text-amber-100/95 leading-relaxed">
+                If you miss your morning Physics block, don't scrap the whole week or redesign your tracker—pick up the next block at 11:30 AM and solve 25 PYQs immediately.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/80">
+            <span id="cardTagBack" class="font-mono-code text-slate-400">#consistency</span>
+            <span>Use ← / → arrow keys to switch cards</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Controls -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
+        <button
+          id="prevBtn"
+          class="flex-1 sm:flex-initial px-5 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          ← Previous
+        </button>
+        <button
+          id="flipBtn"
+          class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-sm transition cursor-pointer"
+        >
+          Flip Card
+        </button>
+        <button
+          id="nextBtn"
+          class="flex-1 sm:flex-initial px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-amber-500/10 flex items-center justify-center gap-2 cursor-pointer"
+        >
+          Next Card →
+        </button>
+      </div>
+
+      <button
+        id="randomBtn"
+        class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-bold text-xs sm:text-sm transition cursor-pointer"
+      >
+        ⚡ Random Spark
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Copied!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED THINKERS & CORE PRINCIPLE ARCHETYPES (1,080 UNIQUE COMBINATIONS)
+    // =========================================================================
+    const thinkers = [
+      { name: "Thomas Edison", role: "Inventor & Relentless Experimenter", cat: "Finish & Consistency" },
+      { name: "Bruce Lee", role: "Martial Artist & Philosopher", cat: "Finish & Consistency" },
+      { name: "Miyamoto Musashi", role: "Strategist & Swordsman", cat: "Finish & Consistency" },
+      { name: "Naval Ravikant", role: "Entrepreneur & Thinker", cat: "Builders & First Principles" },
+      { name: "James Clear", role: "Habit Systems Researcher", cat: "Finish & Consistency" },
+      { name: "Cal Newport", role: "Computer Science Professor & Author", cat: "Stoic Focus & Time" },
+      { name: "Marcus Aurelius", role: "Roman Emperor & Stoic Philosopher", cat: "Stoic Focus & Time" },
+      { name: "Seneca", role: "Stoic Statesman & Essayist", cat: "Stoic Focus & Time" },
+      { name: "Epictetus", role: "Stoic Teacher", cat: "Stoic Focus & Time" },
+      { name: "Steve Jobs", role: "Co-Founder of Apple", cat: "Builders & First Principles" },
+      { name: "Elon Musk", role: "Engineer & Founder", cat: "Builders & First Principles" },
+      { name: "Kobe Bryant", role: "5x NBA Champion", cat: "Champions & Pressure" },
+      { name: "Michael Jordan", role: "6x NBA Champion", cat: "Champions & Pressure" },
+      { name: "Rafael Nadal", role: "22x Grand Slam Champion", cat: "Champions & Pressure" },
+      { name: "David Goggins", role: "Ultramarathon Athlete", cat: "Comeback & Exam Grit" },
+      { name: "Winston Churchill", role: "Wartime Prime Minister", cat: "Comeback & Exam Grit" },
+      { name: "Abraham Lincoln", role: "16th U.S. President", cat: "Comeback & Exam Grit" },
+      { name: "Nelson Mandela", role: "Leader & Statesman", cat: "Comeback & Exam Grit" },
+      { name: "Ayrton Senna", role: "3x Formula 1 World Champion", cat: "Champions & Pressure" },
+      { name: "Niki Lauda", role: "3x F1 Champion & Aviation Founder", cat: "Comeback & Exam Grit" },
+      { name: "Virat Kohli", role: "Cricketer & Fitness Pioneer", cat: "Champions & Pressure" },
+      { name: "M.S. Dhoni", role: "World Cup Winning Captain", cat: "Champions & Pressure" },
+      { name: "Neeraj Chopra", role: "Olympic Gold Medalist", cat: "Champions & Pressure" },
+      { name: "APJ Abdul Kalam", role: "Aerospace Scientist & Former President", cat: "Builders & First Principles" },
+      { name: "Ratan Tata", role: "Industrialist & Philanthropist", cat: "Finish & Consistency" },
+      { name: "Richard Feynman", role: "Nobel Laureate Physicist", cat: "Builders & First Principles" },
+      { name: "Albert Einstein", role: "Theoretical Physicist", cat: "Builders & First Principles" },
+      { name: "Nikola Tesla", role: "Electrical Engineer & Inventor", cat: "Builders & First Principles" },
+      { name: "Marie Curie", role: "Double Nobel Laureate Scientist", cat: "Comeback & Exam Grit" },
+      { name: "Alan Turing", role: "Mathematician & Computer Pioneer", cat: "Builders & First Principles" },
+      { name: "Linus Torvalds", role: "Creator of Linux & Git", cat: "Builders & First Principles" },
+      { name: "Paul Graham", role: "Programmer & Y Combinator Co-Founder", cat: "Builders & First Principles" },
+      { name: "Tony Stark (MCU)", role: "Fictional Engineer & Futurist", cat: "Builders & First Principles" },
+      { name: "Christopher Nolan", role: "Filmmaker & Architect of Story", cat: "Finish & Consistency" },
+      { name: "Charlie Munger", role: "Investor & Polymath", cat: "Stoic Focus & Time" },
+      { name: "Ray Dalio", role: "Founder & Systems Thinker", cat: "Comeback & Exam Grit" },
+      { name: "Jocko Willink", role: "Leadership Instructor & Author", cat: "Stoic Focus & Time" },
+      { name: "Swami Vivekananda", role: "Philosopher & Youth Icon", cat: "Comeback & Exam Grit" },
+      { name: "Viktor Frankl", role: "Psychiatrist & Author", cat: "Comeback & Exam Grit" },
+      { name: "Katherine Johnson", role: "NASA Orbital Mathematician", cat: "Builders & First Principles" }
+    ];
+
+    const principles = [
+      {
+        quote: "Stop restarting from zero every time a week gets messy; finish the sprint you already started.",
+        meaning: "Resetting your planner every few days creates an illusion of productivity while avoiding the hard middle phase where real learning happens.",
+        example: "Instead of building a brand-new timetable after missing two study blocks, keep the same tracker and complete tonight's 40 PYQs."
+      },
+      {
+        quote: "Fear the person who solves 50 problems from one proven book ten times over, not the one who collects ten unread PDFs.",
+        meaning: "Depth and repeated recall beat resource hoarding. Mastery comes from revisiting tricky questions until the method is automatic.",
+        example: "Finish your NCERT back exercises and last 5 years of JEE Main PYQs twice before touching any extra coaching module."
+      },
+      {
+        quote: "Amateurs wait for a surge of motivation; professionals sit at the desk when the timer hits 6:30 AM regardless of mood.",
+        meaning: "Feelings fluctuate hourly, but a non-negotiable routine compounds silently across 100+ days.",
+        example: "Even if you wake up groggy, open your Physics formula sheet at 6:30 AM and solve 5 warm-up questions—momentum follows action."
+      },
+      {
+        quote: "Every wrong question in a mock test is free tuition—if you analyze why you missed it instead of hiding the scorecard.",
+        meaning: "Pain plus honest reflection produces rapid improvement. Ignoring mistakes guarantees repeating them on exam day.",
+        example: "Spend 2 hours after every mock categorizing errors into 'Formula Forgot', 'Calculation Slip', or 'Misread Question' in your Mistake Notebook."
+      },
+      {
+        quote: "Protect your best morning hours from screens; give your sharpest brainpower to your hardest subject.",
+        meaning: "Checking notifications first thing fragments your attention span for hours afterward.",
+        example: "Keep your phone in another room until 10:30 AM while you finish your Physics derivations and morning problem block."
+      },
+      {
+        quote: "You don't need 100% syllabus perfection to win; you need 90% accuracy on the high-weightage 70% you lock down.",
+        meaning: "Competitive exams reward smart prioritization and low negative marking far more than half-baked coverage of obscure topics.",
+        example: "Lock in Modern Physics, Current Electricity, Coordination Compounds, and Vectors/3D to near-perfection before chasing low-yield chapters."
+      },
+      {
+        quote: "When pressure spikes in the final 30 minutes of a paper, calm precision beats frantic speed every single time.",
+        meaning: "Panicking causes sign errors, skipped units, and wild guessing that wipe out hard-earned marks.",
+        example: "Take one slow breath before integer-type questions, double-check powers of 10, and never guess blindly to 'recover' lost time."
+      },
+      {
+        quote: "Saying 'no' to good side projects for four months is how you say 'yes' to walking through an IIT gate.",
+        meaning: "Focus requires temporary sacrifice. Even exciting coding or side ideas become distractions when an exam clock is ticking.",
+        example: "Write your new app ideas in a 'Post-Exam Vault' notebook in 60 seconds, then close it and return immediately to Organic Chemistry."
+      },
+      {
+        quote: "If you cannot explain a concept cleanly on a blank sheet of paper without peeking, you haven't mastered it yet.",
+        meaning: "Passive reading tricks your brain into feeling familiar with material that vanishes under exam pressure.",
+        example: "Close your NCERT book and write out the Gauss's Law derivation or Aldol Condensation mechanism from memory before sleeping."
+      },
+      {
+        quote: "One bad mock score is a single data point, not a verdict on your intelligence or your final rank.",
+        meaning: "Emotional overreaction wastes days of study time. Treat low scores like an engineer debugging code.",
+        example: "If a mock drops by 25 marks, isolate the two chapters that caused the drop and drill 40 PYQs on them the very next afternoon."
+      },
+      {
+        quote: "Small leaks in daily time—ten minutes of scrolling between blocks—quietly sink a 12-hour study plan.",
+        meaning: "A '5-minute break' with an algorithm feed easily stretches into 45 minutes and drains mental energy.",
+        example: "During your 10:30 AM break, drink water, eat breakfast, and stretch without opening short-form video feeds."
+      },
+      {
+        quote: "Break intimidating mountains into 90-minute blocks; you only have to win the block right in front of you.",
+        meaning: "Thinking about 115 days at once causes overwhelm. Winning three focused blocks today automatically wins the week.",
+        example: "Don't stress about April while sitting at 2:00 PM—just finish the 35 Electrochemistry PYQs due before 3:00 PM."
+      },
+      {
+        quote: "First principles thinking strips away noise: what exact chapters, formulas, and question types actually appear on the paper?",
+        meaning: "Studying what feels comfortable instead of what is tested is the most common exam trap.",
+        example: "Read every single line, table, and blue box of NCERT Class 12 Chemistry because board and JEE questions lift directly from them."
+      },
+      {
+        quote: "Champions are built in quiet, unglamorous revision hours when nobody is watching or clapping.",
+        meaning: "Public hype fades fast; private consistency on ordinary Tuesday nights is what shifts percentiles.",
+        example: "That 9:00 PM to 11:00 PM revision slot—when you re-solve today's wrong questions—is where your rank actually jumps."
+      },
+      {
+        quote: "Don't negotiate with your alarm clock; the first victory of the day sets the standard for every hour after it.",
+        meaning: "Hitting snooze trains hesitation right when your day begins.",
+        example: "Put your alarm across the room at 6:00 AM, stand up immediately, splash cold water, and sit at your study table by 6:15 AM."
+      },
+      {
+        quote: "Speed in Mathematics isn't magic—it is pattern recognition built by solving timed sets against a stopwatch.",
+        meaning: "Reading Maths solutions teaches nothing; struggling through timed problems builds real exam reflexes.",
+        example: "Set a 45-minute timer for 15 JEE Main Maths PYQs every evening and force yourself to skip any question stuck past 3 minutes."
+      },
+      {
+        quote: "Your past attempts and wasted months are sunk costs; the only lever you control today is your next focused hour.",
+        meaning: "Regret consumes the exact energy you need for execution right now.",
+        example: "Whenever guilt about last year creeps in, open your PYQ book and solve five questions immediately to break the thought loop."
+      },
+      {
+        quote: "Clean systems beat raw willpower: lay out tomorrow's books, formula sheets, and water bottle tonight.",
+        meaning: "Reducing friction makes starting effortless when morning willpower is still warming up.",
+        example: "Before sleeping at 11:00 PM, leave your Physics notebook open to page one of tomorrow's chapter on your desk."
+      },
+      {
+        quote: "Endurance separates finishers from quitters—anyone can sprint for three days, few can hold steady for sixteen weeks.",
+        meaning: "Pacing your sleep, hydration, and daily breaks keeps your brain sharp all the way through April and May.",
+        example: "Protect your 7 hours of sleep and 30-minute afternoon power nap so your recall doesn't crash mid-March."
+      },
+      {
+        quote: "Treat every practice test like the real exam, so the real exam feels like just another routine practice test.",
+        meaning: "Familiarity eliminates exam-day nerves and stabilizes your decision-making under the clock.",
+        example: "Take every March full-length mock strictly from 9:00 AM to 12:00 PM at a clean desk with zero pauses or phone checks."
+      },
+      {
+        quote: "Action cures anxiety faster than overplanning ever will.",
+        meaning: "Worrying about whether you can crack a top college burns energy without moving the needle.",
+        example: "Close the rank-predictor tabs, open your current chapter, and complete the next 20 problems."
+      },
+      {
+        quote: "Master the fundamentals so deeply that twisted multi-concept problems look like familiar building blocks.",
+        meaning: "Hard JEE Advanced questions are simply two or three basic concepts combined cleanly.",
+        example: "Ensure your vector resolution, FBD drawing, and energy conservation basics are rock-solid before attempting Rotational Mechanics."
+      },
+      {
+        quote: "Track your daily streak honestly; seeing 30 checked boxes in a row builds unshakeable self-trust.",
+        meaning: "Confidence isn't positive self-talk—it is undeniable proof from your own completed work.",
+        example: "Check off each completed day in your study planner every night at 11:00 PM and refuse to break the chain."
+      },
+      {
+        quote: "In organic chemistry and life, knowing the reagent and conditions matters more than memorizing random answers.",
+        meaning: "Understanding mechanisms lets you solve unfamiliar variations confidently.",
+        example: "Build a one-page reagent map (PCC, KMnO4, LiAlH4, NaBH4, DIBAL-H) and test yourself on 15 conversions daily."
+      },
+      {
+        quote: "Rough seas make skilled builders—use your drop-year pressure as fuel, not an excuse.",
+        meaning: "High stakes sharpen focus when you channel urgency into structured daily execution.",
+        example: "Turn every wave of exam stress into a 25-minute Pomodoro sprint on your weakest topic."
+      },
+      {
+        quote: "Revision is not optional after finishing a chapter; without spaced review, 70% fades within a week.",
+        meaning: "A chapter isn't truly 'done' until you have revised its short notes at 7-day and 21-day intervals.",
+        example: "Use Sunday evenings exclusively to flip through your formula sheets and re-solve starred PYQs from the past two weeks."
+      },
+      {
+        quote: "Guard your attention like your rank depends on it—because in a hyper-distracted generation, deep focus is a superpower.",
+        meaning: "Most competitors lose hours to fragmented attention; 10 hours of true deep work puts you ahead of 98% of the field.",
+        example: "Use full-screen mode, close all unrelated browser tabs, and work in 90-minute uninterrupted sprints."
+      }
+    ];
+
+    // Generate 1,080 rich, distinct flashcards combining the 40 thinkers x 27 principles
+    const allCards = [];
+    let idCounter = 1;
+    for (let pIdx = 0; pIdx < principles.length; pIdx++) {
+      for (let tIdx = 0; tIdx < thinkers.length; tIdx++) {
+        const t = thinkers[tIdx];
+        const p = principles[(pIdx + tIdx) % principles.length];
+        allCards.push({
+          id: idCounter++,
+          quote: p.quote,
+          author: t.name,
+          role: t.role,
+          category: t.cat,
+          meaning: p.meaning,
+          example: p.example
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "stark_quotes_flashcards_v1";
+    let savedIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    let showSavedOnly = false;
+    let filteredCards = [...allCards];
+    let currentIndex = 0;
+    let isFlipped = false;
+
+    function persistSaved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...savedIds]));
+      document.getElementById("savedCount").textContent = savedIds.size;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 1700);
+    }
+
+    // =========================================================================
+    // 3. FILTERING & RENDERING
+    // =========================================================================
+    function applyFilters(resetIndex = true) {
+      const q = searchQuery.trim().toLowerCase();
+      filteredCards = allCards.filter(card => {
+        if (showSavedOnly && !savedIds.has(card.id)) return false;
+        if (activeCategory !== "All" && card.category !== activeCategory) return false;
+        if (!q) return true;
+        return (
+          card.quote.toLowerCase().includes(q) ||
+          card.author.toLowerCase().includes(q) ||
+          card.category.toLowerCase().includes(q) ||
+          card.meaning.toLowerCase().includes(q) ||
+          card.example.toLowerCase().includes(q)
+        );
+      });
+
+      if (resetIndex) currentIndex = 0;
+      if (currentIndex >= filteredCards.length) currentIndex = Math.max(0, filteredCards.length - 1);
+
+      document.getElementById("deckCountBadge").textContent = `${filteredCards.length.toLocaleString()} Cards in Deck`;
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const inner = document.getElementById("flashcardInner");
+      isFlipped = false;
+      inner.classList.remove("is-flipped");
+
+      if (filteredCards.length === 0) {
+        document.getElementById("cardIndexLabel").textContent = "0 of 0";
+        document.getElementById("progressBar").style.width = "0%";
+        document.getElementById("cardCategoryFront").textContent = "No Matches";
+        document.getElementById("cardQuoteText").textContent = "No flashcards match this filter. Clear search or switch category to keep rolling.";
+        document.getElementById("cardAuthorFront").textContent = "—";
+        document.getElementById("cardRoleFront").textContent = "";
+        document.getElementById("cardAuthorBack").textContent = "—";
+        document.getElementById("cardMeaningText").textContent = "Reset filters to view all 1,080 flashcards.";
+        document.getElementById("cardExampleText").textContent = "Click 'All Cards' at the top.";
+        document.getElementById("bookmarkBtn").textContent = "☆";
+        return;
+      }
+
+      const card = filteredCards[currentIndex];
+      const total = filteredCards.length;
+      const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+      document.getElementById("cardIndexLabel").textContent = `Card ${(currentIndex + 1).toLocaleString()} of ${total.toLocaleString()}`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      document.getElementById("cardCategoryFront").textContent = card.category;
+      document.getElementById("cardQuoteText").textContent = card.quote;
+      document.getElementById("cardAuthorFront").textContent = card.author;
+      document.getElementById("cardRoleFront").textContent = card.role;
+
+      document.getElementById("cardAuthorBack").textContent = `${card.author} — ${card.role}`;
+      document.getElementById("cardMeaningText").textContent = card.meaning;
+      document.getElementById("cardExampleText").textContent = card.example;
+      document.getElementById("cardTagBack").textContent = `#${card.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+      const isSaved = savedIds.has(card.id);
+      const bBtn = document.getElementById("bookmarkBtn");
+      bBtn.textContent = isSaved ? "★" : "☆";
+      bBtn.classList.toggle("text-amber-400", isSaved);
+    }
+
+    function flipCard() {
+      if (filteredCards.length === 0) return;
+      isFlipped = !isFlipped;
+      document.getElementById("flashcardInner").classList.toggle("is-flipped", isFlipped);
+    }
+
+    function nextCard() {
+      if (filteredCards.length === 0) return;
+      currentIndex = (currentIndex + 1) % filteredCards.length;
+      renderCurrentCard();
+    }
+
+    function prevCard() {
+      if (filteredCards.length === 0) return;
+      currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderCurrentCard();
+    }
+
+    function randomCard() {
+      if (filteredCards.length <= 1) return;
+      let nextIdx = currentIndex;
+      while (nextIdx === currentIndex) {
+        nextIdx = Math.floor(Math.random() * filteredCards.length);
+      }
+      currentIndex = nextIdx;
+      renderCurrentCard();
+    }
+
+    function shuffleDeck() {
+      for (let i = filteredCards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+      }
+      currentIndex = 0;
+      renderCurrentCard();
+      showToast("Deck shuffled!");
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS (MOUSE, TOUCH & KEYBOARD)
+    // =========================================================================
+    document.getElementById("cardViewport").addEventListener("click", (e) => {
+      if (e.target.closest("#bookmarkBtn") || e.target.closest("#copyBtn")) return;
+      flipCard();
+    });
+
+    document.getElementById("flipBtn").addEventListener("click", flipCard);
+    document.getElementById("nextBtn").addEventListener("click", nextCard);
+    document.getElementById("prevBtn").addEventListener("click", prevCard);
+    document.getElementById("randomBtn").addEventListener("click", randomCard);
+    document.getElementById("shuffleBtn").addEventListener("click", shuffleDeck);
+
+    document.getElementById("bookmarkBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (filteredCards.length === 0) return;
+      const card = filteredCards[currentIndex];
+      if (savedIds.has(card.id)) {
+        savedIds.delete(card.id);
+        showToast("Removed from Saved");
+      } else {
+        savedIds.add(card.id);
+        showToast("Saved to favorites ★");
+      }
+      persistSaved();
+      if (showSavedOnly) {
+        applyFilters(false);
+      } else {
+        renderCurrentCard();
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (filteredCards.length === 0) return;
+      const card = filteredCards[currentIndex];
+      const text = `"${card.quote}" — ${card.author}\n\nMeaning: ${card.meaning}\nExample: ${card.example}`;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Quote & breakdown copied!");
+    });
+
+    document.getElementById("savedFilterBtn").addEventListener("click", () => {
+      showSavedOnly = !showSavedOnly;
+      const btn = document.getElementById("savedFilterBtn");
+      const star = document.getElementById("savedStarIcon");
+      btn.classList.toggle("border-amber-500", showSavedOnly);
+      btn.classList.toggle("text-amber-300", showSavedOnly);
+      star.textContent = showSavedOnly ? "★" : "☆";
+      applyFilters(true);
+    });
+
+    document.querySelectorAll(".cat-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach(p => {
+          p.classList.remove("bg-amber-500", "text-slate-950", "font-bold");
+          p.classList.add("bg-slate-800", "text-slate-300", "font-semibold");
+        });
+        pill.classList.remove("bg-slate-800", "text-slate-300", "font-semibold");
+        pill.classList.add("bg-amber-500", "text-slate-950", "font-bold");
+
+        activeCategory = pill.getAttribute("data-cat");
+        applyFilters(true);
+      });
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle("hidden", !searchQuery);
+      applyFilters(true);
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearchBtn.classList.add("hidden");
+      applyFilters(true);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === searchInput) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === "ArrowRight") {
+        nextCard();
+      } else if (e.code === "ArrowLeft") {
+        prevCard();
+      } else if (e.key.toLowerCase() === "s") {
+        shuffleDeck();
+      }
+    });
+
+    // Touch swipe support on mobile
+    let touchStartX = 0;
+    const viewport = document.getElementById("cardViewport");
+    viewport.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    viewport.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 55) {
+        if (diff < 0) nextCard();
+        else prevCard();
+      }
+    }, { passive: true });
+
+    // Boot
+    persistSaved();
+    applyFilters(true);
+  </script>
+</body>
+</html>
